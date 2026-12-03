@@ -1,0 +1,41 @@
+---
+title: "¿Mi inflación es igual a la oficial?"
+lang: es
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+#| include: false
+# Los scripts esperan correr desde la raíz del proyecto
+knitr::opts_knit$set(root.dir = "..")
+```
+
+```{r}
+#| include: false
+source("03_inflacion_personal.R")
+```
+
+En **`r format(ultimo$fecha, "%B %Y")`** la inflación oficial fue de
+**`r percent(ultimo$oficial, accuracy = 0.1)`** y la tuya de
+**`r percent(ultimo$personal, accuracy = 0.1)`**.
+
+```{r}
+grafica_personal
+```
+
+## De dónde sale tu inflación
+
+```{r}
+pesos |>
+  arrange(desc(peso)) |>
+  transmute(Categoría = categoria,
+            `Gasto mensual` = dollar(gasto_mensual),
+            Peso = percent(peso, accuracy = 0.1)) |>
+  knitr::kable()
+```

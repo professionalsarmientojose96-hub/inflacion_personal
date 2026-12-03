@@ -1,0 +1,8 @@
+# Copia este archivo como .Renviron (en la misma carpeta) y pon tu token.
+# .Renviron está en .gitignore: tu token nunca se sube a GitHub.
+#
+# Token gratis del INEGI:
+#   https://www.inegi.org.mx/servicios/api_indicadores.html
+#
+# Después de crear o cambiar .Renviron, reinicia R para que lo lea.
+INEGI_TOKEN=pon-aqui-tu-token

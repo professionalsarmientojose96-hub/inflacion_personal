@@ -1,0 +1,28 @@
+# Archivos de sesión de R
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+
+# Token de la API del INEGI: NUNCA se sube a GitHub
+# (en el repositorio va .Renviron.example como plantilla)
+.Renviron
+
+# Gastos reales: son personales y no se publican
+# (en el repositorio va datos/gastos_ejemplo.csv, con datos ficticios)
+datos/gastos.csv
+
+# Datos descargados de la API (se recrean con 01_descarga_inpc.R)
+datos/inpc.csv
+
+# Salidas generadas (se recrean al correr el análisis)
+salidas/*
+!salidas/.gitkeep
+
+# Reporte de Quarto renderizado
+reporte/*.html
+reporte/*_files/
+reporte/.quarto/
+
+# Configuración local del editor
+.vscode/
