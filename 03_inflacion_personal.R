@@ -5,12 +5,7 @@ requiere_inpc()
 # ---------------------------------------------------------------------
 # 1. Inflación anual de cada indicador
 # ---------------------------------------------------------------------
-inflacion_por_indicador <- inpc |>
-  group_by(id_inegi) |>
-  arrange(fecha, .by_group = TRUE) |>
-  mutate(inflacion_anual = valor / lag(valor, 12) - 1) |>
-  ungroup() |>
-  filter(!is.na(inflacion_anual))
+inflacion_por_indicador <- calcular_inflacion_anual(inpc)
 
 # ---------------------------------------------------------------------
 # 2. Inflación personal = promedio ponderado por tu gasto
@@ -56,9 +51,12 @@ if (length(sin_indicador) > 0) {
 # 4. Gráfica
 # ---------------------------------------------------------------------
 # Pasar de formato ancho (oficial, personal) a largo para graficar 2 líneas.
+# Solo años recientes: la hiperinflación de los 80 aplasta la escala.
+desde <- as.Date("2015-01-01")
+comparacion_larga <- filter(comparacion, fecha >= desde)
 comparacion_larga <- bind_rows(
-  transmute(comparacion, fecha, serie = "Oficial (INPC)", inflacion = oficial),
-  transmute(comparacion, fecha, serie = "Tu inflación",   inflacion = personal)
+  transmute(comparacion_larga, fecha, serie = "Oficial (INPC)", inflacion = oficial),
+  transmute(comparacion_larga, fecha, serie = "Tu inflación",   inflacion = personal)
 )
 
 grafica_personal <- ggplot(comparacion_larga,

@@ -1,13 +1,14 @@
-categoria,id_inegi
-Alimentos y bebidas no alcoholicas,
-Bebidas alcoholicas y tabaco,
-Ropa y calzado,
-Vivienda y servicios,
-Muebles y articulos del hogar,
-Salud,
-Transporte,
-Comunicaciones,
-Recreacion y cultura,
-Educacion,
-Restaurantes y hoteles,
-Cuidado personal y otros,
+categoria,id_inegi,componente_inpc
+Alimentos y bebidas no alcoholicas,910397,Agropecuarios
+Bebidas alcoholicas y tabaco,910394,Mercancias (subyacente)
+Ropa y calzado,910394,Mercancias (subyacente)
+Vivienda y servicios,910395,Servicios (subyacente)
+Luz gas y agua,910398,Energeticos y tarifas del gobierno
+Muebles y articulos del hogar,910394,Mercancias (subyacente)
+Salud,910395,Servicios (subyacente)
+Gasolina y transporte,910398,Energeticos y tarifas del gobierno
+Comunicaciones,910395,Servicios (subyacente)
+Recreacion y cultura,910395,Servicios (subyacente)
+Educacion,910395,Servicios (subyacente)
+Restaurantes y hoteles,910395,Servicios (subyacente)
+Cuidado personal y otros,910394,Mercancias (subyacente)

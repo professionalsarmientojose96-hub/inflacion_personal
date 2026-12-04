@@ -26,3 +26,4 @@ reporte/.quarto/
 
 # Configuración local del editor
 .vscode/
+*.code-workspace

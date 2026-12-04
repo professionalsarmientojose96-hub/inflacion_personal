@@ -28,7 +28,7 @@ tu inflación = Σ (peso de la categoría en tu gasto × inflación de la catego
 install.packages(c("readr", "dplyr", "ggplot2", "scales", "httr2"))
 ```
 
-- Un **token gratis** de la [API de indicadores del INEGI](https://www.inegi.org.mx/servicios/api_indicadores.html)
+- Un **token gratis** de la [API de indicadores del INEGI](https://www.inegi.org.mx/servicios/api-indicadores/)
 - Para el reporte (opcional): [Quarto](https://quarto.org/)
 
 ## Uso
@@ -84,13 +84,26 @@ Las categorías deben escribirse igual que en `datos/categorias.csv` (sin acento
 
 ### Indicadores del INEGI
 
-`datos/categorias.csv` relaciona cada categoría con su indicador del INPC. Mientras una categoría no tenga
-id, se usa el INPC general para ella, así que el análisis corre desde el primer día (pero tu inflación será
-igual a la oficial hasta que llenes los ids).
+`datos/categorias.csv` relaciona cada categoría de gasto con un indicador del INPC.
 
-Para encontrar los ids: en la página de la API del INEGI abre el **Constructor de consultas**, busca
-"Índice Nacional de Precios al Consumidor" → por objeto del gasto, y copia el número del indicador de cada
-categoría.
+La API del INEGI (Banco de Información Económica, INPC con canasta 2024) **no publica el índice por objeto
+del gasto**; solo el índice general y sus cuatro componentes. Por eso cada categoría usa el componente más
+parecido (columna `componente_inpc`):
+
+| id | Componente | Qué incluye (aprox.) | Categorías que lo usan |
+|---|---|---|---|
+| 910392 | Índice general | Toda la canasta | (referencia) |
+| 910394 | Mercancías (subyacente) | Alimentos procesados, ropa, muebles, artículos personales | Bebidas y tabaco, ropa, muebles, cuidado personal |
+| 910395 | Servicios (subyacente) | Renta, restaurantes, educación, salud, telecomunicaciones | Vivienda, salud, comunicaciones, recreación, educación, restaurantes |
+| 910397 | Agropecuarios | Frutas, verduras, carne, huevo | Alimentos |
+| 910398 | Energéticos y tarifas del gobierno | Gasolina, gas, luz, agua, transporte público | Luz/gas/agua, gasolina y transporte |
+
+Es una aproximación: por ejemplo, la comida procesada está en Mercancías y no en Agropecuarios. Si una
+categoría se deja sin id, usa el INPC general.
+
+Los ids se buscan en el [Constructor de consultas](https://www.inegi.org.mx/app/querybuilder2/default.html):
+Banco de Información Económica (BIE) → Indicadores económicos de coyuntura → Índices de precios → INPC …
+Actualización de Canasta y Ponderadores 2024 → Mensual → Índice.
 
 ## Hoja de ruta
 

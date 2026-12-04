@@ -2,7 +2,8 @@
 # .Renviron está en .gitignore: tu token nunca se sube a GitHub.
 #
 # Token gratis del INEGI:
-#   https://www.inegi.org.mx/servicios/api_indicadores.html
+#   https://www.inegi.org.mx/app/desarrolladores/generatoken/Usuarios/token_Verify.aspx
+# (documentación: https://www.inegi.org.mx/servicios/api-indicadores/)
 #
 # Después de crear o cambiar .Renviron, reinicia R para que lo lea.
 INEGI_TOKEN=pon-aqui-tu-token

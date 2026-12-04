@@ -13,14 +13,14 @@ if (INEGI_TOKEN == "") {
 # ---------------------------------------------------------------------
 # URL de la API de indicadores del INEGI:
 #   .../INDICATOR/{id}/es/{área}/{solo_el_último}/{fuente}/2.0/{token}
-#   área 0700 = nacional; false = toda la historia; BIE = Banco de
-#   Información Económica (ahí vive el INPC).
+#   área 00 = nacional; false = toda la historia;
+#   BIE-BISE = fuente de datos (el INEGI la cambió; antes era "BIE").
 # Si la URL falla, compárala con la que genera el "Constructor de
-# consultas" en la página de la API del INEGI.
+# consultas" en https://www.inegi.org.mx/servicios/api-indicadores/
 descargar_indicador <- function(id) {
   url <- paste0(
     "https://www.inegi.org.mx/app/api/indicadores/desarrolladores/jsonxml/",
-    "INDICATOR/", id, "/es/0700/false/BIE/2.0/", INEGI_TOKEN, "?type=json"
+    "INDICATOR/", id, "/es/00/false/BIE-BISE/2.0/", INEGI_TOKEN, "?type=json"
   )
 
   respuesta <- request(url) |>
