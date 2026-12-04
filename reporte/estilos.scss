@@ -1,0 +1,152 @@
+/*-- scss:defaults --*/
+
+// Tipografía del sistema: se ve bien en Windows, Mac y celular sin descargar fuentes
+$font-family-sans-serif: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-size-base: 1.02rem;
+$line-height-base: 1.65;
+
+// Colores (los mismos que usan las gráficas del reporte)
+$tinta:     #1f2937;
+$tenue:     #6b7280;
+$borde:     #e5e7eb;
+$fondo:     #f8fafc;
+$acento:    #e4572e;   // tu inflación
+$azul:      #3a6ea5;
+$sube:      #c2410c;
+$baja:      #15803d;
+
+$primary:          $acento;
+$body-color:       $tinta;
+$link-color:       $azul;
+$headings-color:   $tinta;
+$headings-font-weight: 700;
+$toc-color:        $tenue;
+
+/*-- scss:rules --*/
+
+// ---------- Encabezado ----------
+.quarto-title-banner {
+  background: linear-gradient(135deg, #14213d 0%, #1f3b63 60%, #3a6ea5 100%);
+  padding-top: 2.6rem;
+  padding-bottom: 2.2rem;
+
+  .title    { font-weight: 800; letter-spacing: -0.02em; }
+  .subtitle { opacity: 0.85; font-weight: 400; margin-top: 0.4rem; }
+}
+
+.quarto-title-meta-heading { text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; color: $tenue; }
+
+// ---------- Secciones ----------
+h2 {
+  margin-top: 2.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid $borde;
+  font-size: 1.45rem;
+}
+
+.lead-text {
+  font-size: 1.12rem;
+  color: #374151;
+}
+
+// ---------- Tarjetas de indicadores ----------
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+  margin: 1.4rem 0 1.6rem;
+}
+
+.kpi {
+  background: white;
+  border: 1px solid $borde;
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.05);
+  border-top: 4px solid $borde;
+
+  &.oficial  { border-top-color: #94a3b8; }
+  &.personal { border-top-color: $acento; }
+  &.sube     { border-top-color: $sube; .kpi-value { color: $sube; } }
+  &.baja     { border-top-color: $baja; .kpi-value { color: $baja; } }
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $tenue;
+  font-weight: 600;
+}
+
+.kpi-value {
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0.25rem 0 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-note {
+  font-size: 0.85rem;
+  color: $tenue;
+}
+
+// ---------- Gráficas ----------
+.cell-output-display img {
+  border-radius: 12px;
+  border: 1px solid $borde;
+  background: white;
+}
+
+.panel-tabset .nav-link { font-weight: 600; }
+
+// ---------- Tabla ----------
+.tabla-pesos {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+
+  thead th {
+    background: $fondo;
+    color: $tenue;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid $borde;
+  }
+
+  td, th { padding: 0.55rem 0.75rem; vertical-align: middle; }
+  td:nth-child(3), td:nth-child(4), th:nth-child(3), th:nth-child(4) { text-align: right; }
+  tbody tr:hover { background: $fondo; }
+  th, .celda-peso { white-space: nowrap; }
+}
+
+// Barra de peso dentro de la tabla
+.barra {
+  display: inline-block;
+  height: 8px;
+  border-radius: 4px;
+  background: $acento;
+  opacity: 0.75;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+}
+
+// ---------- Pie ----------
+.fuente {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid $borde;
+  font-size: 0.85rem;
+  color: $tenue;
+}

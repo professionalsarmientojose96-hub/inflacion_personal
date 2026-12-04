@@ -1,9 +1,20 @@
 ---
 title: "¿Mi inflación es igual a la oficial?"
+subtitle: "Inflación personal, ponderada con lo que gastas, contra el INPC del INEGI"
 lang: es
+date: today
+date-format: "D [de] MMMM [de] YYYY"
+title-block-banner: true
 format:
   html:
+    theme: [flatly, estilos.scss]
     embed-resources: true
+    toc: true
+    toc-title: "En este reporte"
+    toc-location: right
+    fig-width: 9
+    fig-height: 4.4
+    fig-dpi: 160
 execute:
   echo: false
   message: false
@@ -19,23 +30,241 @@ knitr::opts_knit$set(root.dir = "..")
 ```{r}
 #| include: false
 source("03_inflacion_personal.R")
-```
 
-En **`r format(ultimo$fecha, "%B %Y")`** la inflación oficial fue de
-**`r percent(ultimo$oficial, accuracy = 0.1)`** y la tuya de
-**`r percent(ultimo$personal, accuracy = 0.1)`**.
+# ---- Estilo común de las gráficas (mismos colores que estilos.scss) ----
+color_oficial  <- "#94a3b8"
+color_personal <- "#e4572e"
+# Nombre que se muestra de cada componente (en el CSV van sin acentos)
+etiquetas_componentes <- c(
+  "Agropecuarios"                      = "Agropecuarios",
+  "Energeticos y tarifas del gobierno" = "Energéticos y tarifas",
+  "Servicios (subyacente)"             = "Servicios",
+  "Mercancias (subyacente)"            = "Mercancías"
+)
+colores_componentes <- c(
+  "Agropecuarios"         = "#2e933c",
+  "Energéticos y tarifas" = "#f2a541",
+  "Servicios"             = "#3a6ea5",
+  "Mercancías"            = "#8e5572"
+)
+
+theme_reporte <- function() {
+  theme_minimal(base_size = 13) +
+    theme(
+      panel.grid.minor   = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_line(color = "#eef0f3"),
+      axis.title         = element_blank(),
+      axis.text          = element_text(color = "#6b7280"),
+      legend.position    = "top",
+      legend.justification = "left",
+      legend.title       = element_blank(),
+      legend.text        = element_text(size = 11.5),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      plot.caption       = element_text(color = "#9ca3af", size = 9.5, hjust = 0),
+      plot.margin        = margin(12, 16, 8, 12)
+    )
+}
+
+pct  <- function(x, d = 1) percent(x, accuracy = 10^-d)
+pts  <- function(x) sprintf("%+.1f puntos", x * 100)
+mes  <- function(f) format(f, "%B de %Y")
+
+# Bloques de HTML crudo para Quarto. Las tres comillas invertidas se arman con
+# strrep() porque escritas tal cual cerrarían este bloque de código.
+abre_html   <- paste0("\n", strrep("`", 3), "{=html}\n")
+cierra_html <- paste0("\n", strrep("`", 3), "\n")
+
+# ---- Datos para el texto ----
+es_ejemplo <- archivo_gastos == "datos/gastos_ejemplo.csv"
+
+recientes <- filter(comparacion, fecha >= desde)
+brecha    <- slice_max(recientes, abs(diferencia), n = 1)
+
+# Nombre legible de cada componente
+nombres_componentes <- categorias |>
+  distinct(id_inegi, componente_inpc) |>
+  filter(!is.na(id_inegi)) |>
+  mutate(componente = unname(etiquetas_componentes[componente_inpc]))
+
+# Inflación anual de cada componente en el último mes
+componentes_hoy <- inflacion_por_indicador |>
+  filter(fecha == ultimo$fecha) |>
+  inner_join(nombres_componentes, by = "id_inegi")
+
+# Cuánto aporta cada componente a tu inflación (peso × inflación)
+aportes <- pesos_por_indicador |>
+  inner_join(componentes_hoy, by = "id_inegi") |>
+  mutate(aporte = peso * inflacion_anual) |>
+  arrange(desc(aporte))
+
+mayor_aporte <- slice_max(aportes, aporte, n = 1)
+```
 
 ```{r}
-grafica_personal
+#| output: asis
+if (es_ejemplo) {
+  cat(
+    "::: {.callout-note appearance=\"simple\"}\n",
+    "**Datos de ejemplo.** Este reporte usa los gastos ficticios de `datos/gastos_ejemplo.csv`. ",
+    "Para ver tu inflación real, crea `datos/gastos.csv` con tus gastos (no se sube a GitHub).\n",
+    ":::\n", sep = ""
+  )
+}
 ```
+
+## Resumen
+
+```{r}
+#| output: asis
+clase_dif <- if (ultimo$diferencia > 0.0005) "sube" else if (ultimo$diferencia < -0.0005) "baja" else ""
+nota_dif  <- if (clase_dif == "sube") "Tu inflación está arriba de la oficial" else
+             if (clase_dif == "baja") "Tu inflación está abajo de la oficial" else
+             "Prácticamente igual a la oficial"
+
+cat(abre_html, sprintf('
+<div class="kpis">
+<div class="kpi oficial">
+<div class="kpi-label">Inflación oficial</div>
+<div class="kpi-value">%s</div>
+<div class="kpi-note">INPC general · %s</div>
+</div>
+<div class="kpi personal">
+<div class="kpi-label">Tu inflación</div>
+<div class="kpi-value">%s</div>
+<div class="kpi-note">Ponderada con tus gastos</div>
+</div>
+<div class="kpi %s">
+<div class="kpi-label">Diferencia</div>
+<div class="kpi-value">%+.1f <span style="font-size:1rem;font-weight:600">pts</span></div>
+<div class="kpi-note">%s</div>
+</div>
+</div>
+', pct(ultimo$oficial), mes(ultimo$fecha), pct(ultimo$personal),
+   clase_dif, ultimo$diferencia * 100, nota_dif), cierra_html)
+```
+
+::: {.lead-text}
+Desde `r format(desde, "%Y")`, la mayor diferencia fue en **`r mes(brecha$fecha)`**: tu inflación
+llegó a **`r pct(brecha$personal)`** contra **`r pct(brecha$oficial)`** de la oficial
+(`r pts(brecha$diferencia)`). Hoy lo que más empuja tu inflación es
+**`r tolower(mayor_aporte$componente)`**, que subió
+`r pct(mayor_aporte$inflacion_anual)` en el último año.
+:::
+
+## Tu inflación contra la oficial
+
+```{r}
+#| fig-height: 4.6
+# Etiqueta al final de cada línea; si quedan muy juntas, se separan
+ultimos <- comparacion_larga |>
+  filter(fecha == max(fecha)) |>
+  mutate(y_etiqueta = inflacion + ifelse(serie == "Tu inflación", 1, -1) *
+           pmax(0, 0.0035 - abs(diff(range(inflacion))) / 2))
+
+ggplot(comparacion_larga, aes(fecha, inflacion, color = serie)) +
+  geom_hline(yintercept = 0.03, linetype = "dashed", color = "#cbd5e1") +
+  geom_line(aes(linewidth = serie)) +
+  geom_point(data = ultimos, size = 2.6) +
+  geom_text(data = ultimos, aes(y = y_etiqueta, label = pct(inflacion)), hjust = -0.3, size = 3.8,
+            fontface = "bold", show.legend = FALSE) +
+  scale_color_manual(values = c("Oficial (INPC)" = color_oficial, "Tu inflación" = color_personal)) +
+  scale_linewidth_manual(values = c("Oficial (INPC)" = 0.9, "Tu inflación" = 1.25), guide = "none") +
+  scale_y_continuous(labels = percent_format(accuracy = 1)) +
+  scale_x_date(expand = expansion(mult = c(0.01, 0.07))) +
+  labs(caption = "Inflación anual: índice de cada mes contra el mismo mes del año anterior. Línea punteada: meta de Banxico (3%).") +
+  theme_reporte()
+```
+
+## ¿Qué le pega a tu inflación?
+
+::: {.panel-tabset}
+
+### Aporte de cada componente
+
+```{r}
+#| fig-height: 3.2
+ggplot(aportes, aes(aporte, reorder(componente, aporte), fill = componente)) +
+  geom_col(width = 0.62) +
+  geom_text(aes(label = sprintf("%.2f pts  (%s del gasto · subió %s)",
+                                aporte * 100, pct(peso, 0), pct(inflacion_anual))),
+            hjust = -0.04, size = 3.6, color = "#374151") +
+  scale_fill_manual(values = colores_componentes, guide = "none") +
+  scale_x_continuous(labels = function(x) sprintf("%.1f", x * 100),
+                     expand = expansion(mult = c(0, 0.85))) +
+  labs(caption = paste0("Aporte = peso en tu gasto × inflación anual del componente (",
+                        mes(ultimo$fecha), "). La suma es tu inflación.")) +
+  theme_reporte() +
+  theme(panel.grid.major.y = element_blank(),
+        panel.grid.major.x = element_line(color = "#eef0f3"),
+        axis.text.y = element_text(color = "#1f2937", size = 11.5))
+```
+
+### Inflación de cada componente
+
+```{r}
+#| fig-height: 4.6
+por_componente <- inflacion_por_indicador |>
+  filter(fecha >= desde) |>
+  inner_join(nombres_componentes, by = "id_inegi")
+
+ggplot(por_componente, aes(fecha, inflacion_anual, color = componente)) +
+  geom_hline(yintercept = 0, color = "#cbd5e1") +
+  geom_line(linewidth = 0.95) +
+  scale_color_manual(values = colores_componentes) +
+  scale_y_continuous(labels = percent_format(accuracy = 1)) +
+  guides(color = guide_legend(nrow = 2)) +
+  labs(caption = "Agropecuarios y energéticos son los más volátiles; servicios y mercancías se mueven más lento.") +
+  theme_reporte()
+```
+
+:::
 
 ## De dónde sale tu inflación
 
 ```{r}
-pesos |>
-  arrange(desc(peso)) |>
-  transmute(Categoría = categoria,
-            `Gasto mensual` = dollar(gasto_mensual),
-            Peso = percent(peso, accuracy = 0.1)) |>
-  knitr::kable()
+#| output: asis
+tabla <- pesos |>
+  left_join(select(categorias, categoria, componente_inpc), by = "categoria") |>
+  mutate(componente = unname(etiquetas_componentes[componente_inpc])) |>
+  arrange(desc(peso))
+
+max_peso <- max(tabla$peso)
+filas <- sprintf(
+  '<tr><td>%s</td><td><span class="chip" style="background:%s">%s</span></td><td>%s</td><td class="celda-peso"><span class="barra" style="width:%.0fpx"></span>%s</td></tr>',
+  tabla$categoria,
+  colores_componentes[tabla$componente],
+  tabla$componente,
+  dollar(tabla$gasto_mensual),
+  tabla$peso / max_peso * 64,
+  pct(tabla$peso)
+)
+
+cat(abre_html, '<div class="table-responsive">', '<table class="table tabla-pesos">',
+    '<thead><tr><th>Categoría</th><th>Componente del INPC</th><th>Gasto mensual</th><th>Peso</th></tr></thead>',
+    '<tbody>', paste(filas, collapse = "\n"), '</tbody>',
+    sprintf('<tfoot><tr><th>Total</th><th></th><th style="text-align:right">%s</th><th style="text-align:right">100%%</th></tr></tfoot>',
+            dollar(sum(tabla$gasto_mensual))),
+    '</table>', '</div>', cierra_html, sep = "\n")
 ```
+
+## Metodología
+
+1. Se descarga de la API del INEGI el índice mensual del INPC general y de sus cuatro componentes
+   (base 2ª quincena de julio 2018, canasta actualizada en 2024).
+2. La inflación anual de cada índice es el valor de cada mes contra el del mismo mes del año anterior.
+3. Tu inflación es el promedio de la inflación de cada componente, ponderado por cuánto gastas en él.
+
+::: {.callout-tip appearance="simple" collapse="true"}
+## Limitación: categorías aproximadas
+
+La API del INEGI no publica el INPC por objeto del gasto, solo el índice general y sus cuatro componentes.
+Cada categoría de gasto usa el componente más parecido; por ejemplo, la comida procesada está en
+*Mercancías* y no en *Agropecuarios*. La relación está en `datos/categorias.csv`.
+:::
+
+::: {.fuente}
+**Fuente:** INEGI, API del Banco de Información Económica. Último dato: `r mes(ultimo$fecha)`.
+Código en GitHub: proyecto `inflacion_personal`.
+:::
