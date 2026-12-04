@@ -69,7 +69,10 @@ theme_reporte <- function() {
 
 pct  <- function(x, d = 1) percent(x, accuracy = 10^-d)
 pts  <- function(x) sprintf("%+.1f puntos", x * 100)
-mes  <- function(f) format(f, "%B de %Y")
+# Meses en español sin depender del idioma del sistema (GitHub Actions corre en inglés)
+meses_es <- c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+              "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+mes  <- function(f) paste(meses_es[as.integer(format(f, "%m"))], "de", format(f, "%Y"))
 
 # Bloques de HTML crudo para Quarto. Las tres comillas invertidas se arman con
 # strrep() porque escritas tal cual cerrarían este bloque de código.

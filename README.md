@@ -1,5 +1,9 @@
 # ¿Mi inflación es igual a la oficial?
 
+[![Publicar reporte](https://github.com/professionalsarmientojose96-hub/inflacion_personal/actions/workflows/publicar-reporte.yml/badge.svg)](https://github.com/professionalsarmientojose96-hub/inflacion_personal/actions/workflows/publicar-reporte.yml)
+
+**📊 [Ver el reporte](https://professionalsarmientojose96-hub.github.io/inflacion_personal/)** · se actualiza solo cada mes con datos del INEGI.
+
 Proyecto en **R** que calcula tu **inflación personal** según lo que gastas de verdad y la compara con la
 inflación oficial de México (INPC del INEGI).
 
@@ -52,6 +56,18 @@ source("01_descarga_inpc.R")
 quarto render reporte/reporte.qmd
 ```
 
+### Reporte publicado
+
+El workflow `.github/workflows/publicar-reporte.yml` genera el reporte en GitHub Actions y lo publica en
+GitHub Pages cada vez que se sube un cambio a `main` y el día 12 de cada mes. Como `datos/gastos.csv` no está
+en el repositorio, **la versión publicada usa los gastos de ejemplo**; tu reporte con gastos reales se genera
+solo en tu computadora.
+
+Para activarlo en tu copia del repositorio:
+
+1. **Settings → Secrets and variables → Actions → New repository secret**: `INEGI_TOKEN` con tu token.
+2. **Settings → Pages → Source**: *GitHub Actions*.
+
 ## Estructura
 
 ```
@@ -63,7 +79,10 @@ quarto render reporte/reporte.qmd
 ├── datos/
 │   ├── categorias.csv      # Categoría de gasto → id del indicador del INEGI
 │   └── gastos_ejemplo.csv  # Gastos ficticios (los reales van en gastos.csv, local)
-├── reporte/reporte.qmd     # Reporte en Quarto
+├── reporte/
+│   ├── reporte.qmd         # Reporte en Quarto
+│   └── estilos.scss        # Estilos del reporte
+├── .github/workflows/      # Publica el reporte en GitHub Pages
 ├── salidas/                # Gráficas generadas
 └── .Renviron.example       # Plantilla para el token (el real no se sube)
 ```
@@ -108,11 +127,11 @@ Actualización de Canasta y Ponderadores 2024 → Mensual → Índice.
 ## Hoja de ruta
 
 - [x] Estructura del proyecto
-- [ ] Descargar y graficar la inflación oficial
-- [ ] Llenar los indicadores de cada categoría y calcular la inflación personal
-- [ ] Reporte en Quarto
-- [ ] Publicar el reporte con GitHub Pages
-- [ ] Actualizar el reporte cada mes con GitHub Actions
+- [x] Descargar y graficar la inflación oficial
+- [x] Calcular la inflación personal con los componentes del INPC
+- [x] Reporte en Quarto
+- [x] Publicar el reporte con GitHub Pages
+- [x] Actualizar el reporte cada mes con GitHub Actions
 - [ ] Agregar el tipo de cambio de Banxico (API SIE)
 
 ## Licencia

@@ -24,6 +24,9 @@ reporte/*.html
 reporte/*_files/
 reporte/.quarto/
 
+# Sitio que arma GitHub Actions
+_site/
+
 # Configuración local del editor
 .vscode/
 *.code-workspace

@@ -1,0 +1,89 @@
+# Genera el reporte en los servidores de GitHub y lo publica en GitHub Pages.
+#
+# Corre:
+#   - cada vez que se sube un cambio a main,
+#   - cada mes, el día 12 (el INEGI publica el INPC mensual alrededor del día 9),
+#   - a mano, desde la pestaña Actions → "Publicar reporte" → Run workflow.
+#
+# Usa datos/gastos_ejemplo.csv: tus gastos reales (datos/gastos.csv) nunca
+# están en el repositorio, así que nunca se publican.
+#
+# Requisitos (una sola vez, en GitHub):
+#   1. Settings → Secrets and variables → Actions → New repository secret
+#      Nombre: INEGI_TOKEN   Valor: tu token del INEGI
+#   2. Settings → Pages → Build and deployment → Source: GitHub Actions
+
+name: Publicar reporte
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 15 12 * *"   # día 12 de cada mes, 9:00 hora del centro de México
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si se lanzan dos publicaciones a la vez, solo se queda la más reciente
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true   # paquetes ya compilados: instala mucho más rápido
+
+      - name: Instalar paquetes de R
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::readr
+            any::dplyr
+            any::ggplot2
+            any::scales
+            any::httr2
+            any::rmarkdown
+            any::knitr
+
+      - name: Instalar Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Descargar el INPC del INEGI
+        env:
+          INEGI_TOKEN: ${{ secrets.INEGI_TOKEN }}
+        run: Rscript 01_descarga_inpc.R
+
+      - name: Generar el reporte
+        run: quarto render reporte/reporte.qmd
+
+      - name: Preparar el sitio
+        run: |
+          mkdir -p _site
+          cp reporte/reporte.html _site/index.html
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: publicacion
+        uses: actions/deploy-pages@v4
